@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI - A NEW FRIEND FOR STUDENTS</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useRef, useEffect } = React;
+
+        const EnglishLearningApp = () => {
+            const [studentInfo, setStudentInfo] = useState(null);
+            const [currentUnit, setCurrentUnit] = useState(0);
+            const [currentTab, setCurrentTab] = useState('vocabulary');
+            const [currentVocabIndex, setCurrentVocabIndex] = useState(0);
+            const [selectedAnswers, setSelectedAnswers] = useState({});
+            const [voice, setVoice] = useState('US');
+            const [isRecording, setIsRecording] = useState(false);
+            const [recordingType, setRecordingType] = useState(null);
+            const [scores, setScores] = useState({});
+            const [attemptHistory, setAttemptHistory] = useState({});
+            const [studyTime, setStudyTime] = useState(0);
+            const [showDashboard, setShowDashboard] = useState(false);
+            const [allScores, setAllScores] = useState([]);
+            const recognitionRef = useRef(null);
+            const timerRef = useRef(null);
+
+            useEffect(() => {
+                if (studentInfo) {
+                    timerRef.current = setInterval(() => {
+                        setStudyTime(prev => prev + 1);
+                    }, 1000);
+                }
+                return () => {
+                    if (timerRef.current) {
+                        clearInterval(timerRef.current);
+                    }
+                };
+            }, [studentInfo]);
+
+            const units = [
+                {
+                    id: 1,
+                    title: "My Friends",
+                    vocabulary: [
+                        { 
+                            word: "Australia", 
+                            phonetic: "/ɒˈstreɪliə/", 
+                            image: "https://flagcdn.com/w320/au.png",
+                            emoji: "🇦🇺",
+                            meaning: "Nước Úc" 
+                        },
+                        { 
+                            word: "Britain", 
+                            phonetic: "/ˈbrɪtn/", 
+                            image: "https://flagcdn.com/w320/gb.png",
+                            emoji: "🇬🇧",
+                            meaning: "Nước Anh" 
+                        },
+                        { 
+                            word: "Vietnam", 
+                            phonetic: "/ˌviːetˈnæm/", 
+                            image: "https://flagcdn.com/w320/vn.png",
+                            emoji: "🇻🇳",
+                            meaning: "Việt Nam" 
+                        },
+                        { 
+                            word: "Japan", 
+                            phonetic: "/dʒəˈpæn/", 
+                            image: "https://flagcdn.com/w320/jp.png",
+                            emoji: "🇯🇵",
+                            meaning: "Nhật Bản" 
+                        },
+                        { 
+                            word: "Thailand", 
+                            phonetic: "/ˈtaɪlænd/", 
+                            image: "https://flagcdn.com/w320/th.png",
+                            emoji: "🇹🇭",
+                            meaning: "Thái Lan" 
+                        },
+                        { 
+                            word: "Malaysia", 
+                            phonetic: "/məˈleɪziə/", 
+                            image: "https://flagcdn.com/w320/my.png",
+                            emoji: "🇲🇾",
+                            meaning: "Malaysia" 
+                        },
+                        { 
+                            word: "Singapore", 
+                            phonetic: "/ˈsɪŋəpɔːr/", 
+                            image: "https://flagcdn.com/w320/sg.png",
+                            emoji: "🇸🇬",
+                            meaning: "Singapore" 
+                        }
+                    ],
+                    patterns: [
+                        { 
+                            question: "Where are you from?",
+                            template: "I'm from Vietnam",
+                            answers: ["Australia", "Britain", "Vietnam", "Japan"]
+                        },
+                        {
+                            question: "Where's he from?",
+                            template: "He's from Thailand",
+                            answers: ["Thailand", "Malaysia", "Singapore", "Australia"]
+                        }
+                    ]
+                },
+                {
+                    id: 2,
+                    title: "Time and Daily Routines",
+                    vocabulary: [
+                        { word: "o'clock", phonetic: "/əˈklɒk/", emoji: "🕐", meaning: "giờ đúng" },
+                        { word: "thirty", phonetic: "/ˈθɜːrti/", emoji: "⏰", meaning: "30 phút" },
+                        { word: "forty-five", phonetic: "/ˈfɔːrti faɪv/", emoji: "🕐", meaning: "45 phút" },
+                        { word: "get up", phonetic: "/ɡet ʌp/", emoji: "🛏️", meaning: "thức dậy" },
+                        { word: "have breakfast", phonetic: "/hæv ˈbrekfəst/", emoji: "🍳", meaning: "ăn sáng" },
+                        { word: "go to school", phonetic: "/ɡəʊ tuː skuːl/", emoji: "🏫", meaning: "đi học" },
+                        { word: "go to bed", phonetic: "/ɡəʊ tuː bed/", emoji: "😴", meaning: "đi ngủ" },
+                        { word: "do homework", phonetic: "/duː ˈhəʊmwɜːk/", emoji: "📚", meaning: "làm bài tập" },
+                        { word: "wash face", phonetic: "/wɒʃ feɪs/", emoji: "💦", meaning: "rửa mặt" },
+                        { word: "clean teeth", phonetic: "/kliːn tiːθ/", emoji: "🪥", meaning: "đánh răng" }
+                    ],
+                    patterns: [
+                        {
+                            question: "What time do you get up?",
+                            template: "I get up at 6 o'clock",
+                            answers: ["6 o'clock", "7 o'clock", "8 o'clock", "5 thirty"]
+                        },
+                        {
+                            question: "What time does he have breakfast?",
+                            template: "He has breakfast at 7 o'clock",
+                            answers: ["6 thirty", "7 o'clock", "7 thirty", "8 o'clock"]
+                        }
+                    ]
+                },
+                {
+                    id: 3,
+                    title: "My Week",
+                    vocabulary: [
+                        { word: "Monday", phonetic: "/ˈmʌndeɪ/", emoji: "📅", meaning: "Thứ Hai" },
+                        { word: "Tuesday", phonetic: "/ˈtjuːzdeɪ/", emoji: "📅", meaning: "Thứ Ba" },
+                        { word: "Wednesday", phonetic: "/ˈwenzdeɪ/", emoji: "📅", meaning: "Thứ Tư" },
+                        { word: "Thursday", phonetic: "/ˈθɜːzdeɪ/", emoji: "📅", meaning: "Thứ Năm" },
+                        { word: "Friday", phonetic: "/ˈfraɪdeɪ/", emoji: "📅", meaning: "Thứ Sáu" },
+                        { word: "Saturday", phonetic: "/ˈsætədeɪ/", emoji: "📅", meaning: "Thứ Bảy" },
+                        { word: "Sunday", phonetic: "/ˈsʌndeɪ/", emoji: "📅", meaning: "Chủ Nhật" },
+                        { word: "study at school", phonetic: "/ˈstʌdi ət skuːl/", emoji: "📖", meaning: "học ở trường" },
+                        { word: "do housework", phonetic: "/duː ˈhaʊswɜːk/", emoji: "🧹", meaning: "làm việc nhà" },
+                        { word: "listen to music", phonetic: "/ˈlɪsn tuː ˈmjuːzɪk/", emoji: "🎵", meaning: "nghe nhạc" },
+                        { word: "stay at home", phonetic: "/steɪ ət həʊm/", emoji: "🏠", meaning: "ở nhà" }
+                    ],
+                    patterns: [
+                        {
+                            question: "What day is it today?",
+                            template: "It's Monday",
+                            answers: ["Monday", "Tuesday", "Friday", "Sunday"]
+                        },
+                        {
+                            question: "What do you do on Saturday?",
+                            template: "I listen to music",
+                            answers: ["study at school", "do housework", "listen to music", "stay at home"]
+                        }
+                    ]
+                },
+                {
+                    id: 4,
+                    title: "My Birthday Party",
+                    vocabulary: [
+                        { word: "chips", phonetic: "/tʃɪps/", emoji: "🍟", meaning: "khoai tây chiên" },
+                        { word: "grapes", phonetic: "/ɡreɪps/", emoji: "🍇", meaning: "nho" },
+                        { word: "jam", phonetic: "/dʒæm/", emoji: "🍓", meaning: "mứt" },
+                        { word: "juice", phonetic: "/dʒuːs/", emoji: "🧃", meaning: "nước ép" }
+                    ],
+                    patterns: [
+                        {
+                            question: "What do you want to eat?",
+                            template: "I want some chips",
+                            answers: ["chips", "grapes", "jam", "bread"]
+                        },
+                        {
+                            question: "What do you want to drink?",
+                            template: "I want some juice",
+                            answers: ["juice", "water", "milk", "tea"]
+                        }
+                    ]
+                },
+                {
+                    id: 5,
+                    title: "Things We Can Do",
+                    vocabulary: [
+                        { word: "ride a bike", phonetic: "/raɪd ə baɪk/", emoji: "🚴", meaning: "đi xe đạp" },
+                        { word: "ride a horse", phonetic: "/raɪd ə hɔːrs/", emoji: "🏇", meaning: "cưỡi ngựa" },
+                        { word: "play the piano", phonetic: "/pleɪ ðə piˈænəʊ/", emoji: "🎹", meaning: "chơi piano" },
+                        { word: "play the guitar", phonetic: "/pleɪ ðə ɡɪˈtɑːr/", emoji: "🎸", meaning: "chơi guitar" },
+                        { word: "roller skate", phonetic: "/ˈrəʊlər skeɪt/", emoji: "⛸️", meaning: "trượt patin" }
+                    ],
+                    patterns: [
+                        {
+                            question: "Can you ride a bike?",
+                            template: "Yes, I can",
+                            answers: ["Yes, I can", "No, I can't"]
+                        },
+                        {
+                            question: "Can he play the piano?",
+                            template: "No, he can't, but he can play the guitar",
+                            answers: ["Yes, he can", "No, he can't"]
+                        }
+                    ]
+                }
+            ];
+
+            const speak = (text) => {
+                if ('speechSynthesis' in window) {
+                    window.speechSynthesis.cancel();
+                    const utterance = new SpeechSynthesisUtterance(text);
+                    utterance.lang = voice === 'US' ? 'en-US' : 'en-GB';
+                    utterance.rate = 0.8;
+                    window.speechSynthesis.speak(utterance);
+                }
+            };
+
+            const calculateScore = (expected, recognized) => {
+                const expectedLower = expected.toLowerCase().replace(/[^\w\s]/g, '');
+                const recognizedLower = recognized.toLowerCase().replace(/[^\w\s]/g, '');
+                
+                if (expectedLower === recognizedLower) {
+                    return 10;
+                }
+                
+                const expectedWords = expectedLower.split(/\s+/);
+                const recognizedWords = recognizedLower.split(/\s+/);
+                
+                let matchCount = 0;
+                expectedWords.forEach(word => {
+                    if (recognizedWords.includes(word)) {
+                        matchCount++;
+                    }
+                });
+                
+                const accuracy = matchCount / expectedWords.length;
+                const score = 5 + (accuracy * 5);
+                
+                return Math.round(score * 10) / 10;
+            };
+
+            const startRecording = (type, targetText) => {
+                if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+                    alert('Trình duyệt của bạn không hỗ trợ nhận diện giọng nói. Vui lòng sử dụng Chrome hoặc Edge.');
+                    return;
+                }
+
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                recognitionRef.current = new SpeechRecognition();
+                recognitionRef.current.lang = voice === 'US' ? 'en-US' : 'en-GB';
+                recognitionRef.current.continuous = false;
+                recognitionRef.current.interimResults = false;
+
+                recognitionRef.current.onstart = () => {
+                    setIsRecording(true);
+                    setRecordingType(type);
+                };
+
+                recognitionRef.current.onresult = (event) => {
+                    const recognized = event.results[0][0].transcript;
+                    
+                    const score = calculateScore(targetText, recognized);
+                    const newScore = {
+                        score: score,
+                        recognized: recognized,
+                        expected: targetText,
+                        timestamp: new Date().toLocaleTimeString(),
+                        date: new Date().toLocaleDateString(),
+                        unit: units[currentUnit].title,
+                        word: targetText
+                    };
+                    
+                    setScores({
+                        ...scores,
+                        [type]: newScore
+                    });
+
+                    setAllScores(prev => [...prev, newScore]);
+
+                    const history = attemptHistory[type] || [];
+                    setAttemptHistory({
+                        ...attemptHistory,
+                        [type]: [...history, newScore]
+                    });
+                    
+                    setIsRecording(false);
+                    setRecordingType(null);
+                };
+
+                recognitionRef.current.onerror = (event) => {
+                    console.error('Speech recognition error:', event.error);
+                    setIsRecording(false);
+                    setRecordingType(null);
+                    alert('Không thể nhận diện giọng nói. Vui lòng thử lại!');
+                };
+
+                recognitionRef.current.onend = () => {
+                    setIsRecording(false);
+                    setRecordingType(null);
+                };
+
+                recognitionRef.current.start();
+            };
+
+            const stopRecording = () => {
+                if (recognitionRef.current) {
+                    recognitionRef.current.stop();
+                }
+            };
+
+            const getScoreColor = (score) => {
+                if (score >= 9) return 'text-green-600';
+                if (score >= 7.5) return 'text-blue-600';
+                if (score >= 6) return 'text-yellow-600';
+                return 'text-orange-600';
+            };
+
+            const getScoreBgColor = (score) => {
+                if (score >= 9) return 'bg-green-100 border-green-500';
+                if (score >= 7.5) return 'bg-blue-100 border-blue-500';
+                if (score >= 6) return 'bg-yellow-100 border-yellow-500';
+                return 'bg-orange-100 border-orange-500';
+            };
+
+            const getScoreMessage = (score) => {
+                if (score >= 9.5) return '🌟 PERFECT! Hoàn hảo tuyệt đối!';
+                if (score >= 9) return '🎉 EXCELLENT! Xuất sắc!';
+                if (score >= 8) return '👏 VERY GOOD! Rất tốt!';
+                if (score >= 7) return '👍 GOOD! Tốt lắm!';
+                if (score >= 6) return '😊 KEEP TRYING! Cố gắng thêm!';
+                return '💪 PRACTICE MORE! Luyện tập nhiều hơn nhé!';
+            };
+
+            const getScoreStars = (score) => {
+                if (score >= 9.5) return '⭐⭐⭐⭐⭐';
+                if (score >= 8.5) return '⭐⭐⭐⭐';
+                if (score >= 7) return '⭐⭐⭐';
+                if (score >= 6) return '⭐⭐';
+                return '⭐';
+            };
+
+            const formatTime = (seconds) => {
+                const hrs = Math.floor(seconds / 3600);
+                const mins = Math.floor((seconds % 3600) / 60);
+                const secs = seconds % 60;
+                return `${hrs.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            };
+
+            const getAverageScore = () => {
+                if (allScores.length === 0) return 0;
+                const sum = allScores.reduce((acc, curr) => acc + curr.score, 0);
+                return (sum / allScores.length).toFixed(1);
+            };
+
+            const handleNext = () => {
+                const vocab = units[currentUnit].vocabulary;
+                if (currentVocabIndex < vocab.length - 1) {
+                    setCurrentVocabIndex(currentVocabIndex + 1);
+                    setScores({});
+                }
+            };
+
+            const handlePrev = () => {
+                if (currentVocabIndex > 0) {
+                    setCurrentVocabIndex(currentVocabIndex - 1);
+                    setScores({});
+                }
+            };
+
+            const handleAnswerSelect = (patternIndex, answer) => {
+                setSelectedAnswers({
+                    ...selectedAnswers,
+                    [`${currentUnit}-${patternIndex}`]: answer
+                });
+            };
+
+            const resetScore = (type) => {
+                const newScores = { ...scores };
+                delete newScores[type];
+                setScores(newScores);
+            };
+
+            const handleLogin = (e) => {
+                e.preventDefault();
+                const formData = new FormData(e.target);
+                setStudentInfo({
+                    name: formData.get('name'),
+                    class: formData.get('class')
+                });
+            };
+
+            const handleLogout = () => {
+                setStudentInfo(null);
+                setStudyTime(0);
+                setAllScores([]);
+                setScores({});
+                setAttemptHistory({});
+            };
+
+            const currentVocab = units[currentUnit].vocabulary[currentVocabIndex];
+
+            const VolumeIcon = () => (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                </svg>
+            );
+
+            const MicIcon = () => (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                    <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                    <line x1="12" y1="19" x2="12" y2="23"></line>
+                    <line x1="8" y1="23" x2="16" y2="23"></line>
+                </svg>
+            );
+
+            const SquareIcon = () => (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <rect x="6" y="6" width="12" height="12"></rect>
+                </svg>
+            );
+
+            const RefreshIcon = () => (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <polyline points="23 4 23 10 17 10"></polyline>
+                    <polyline points="1 20 1 14 7 14"></polyline>
+                    <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                </svg>
+            );
+
+            const ChevronLeftIcon = () => (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+            );
+
+            const ChevronRightIcon = () => (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+            );
+
+            const BookIcon = () => (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                </svg>
+            );
+
+            const MessageIcon = () => (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                </svg>
+            );
+
+            const ChartIcon = () => (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <line x1="12" y1="20" x2="12" y2="10"></line>
+                    <line x1="18" y1="20" x2="18" y2="4"></line>
+                    <line x1="6" y1="20" x2="6" y2="16"></line>
+                </svg>
+            );
+
+            if (!studentInfo) {
+                return (
+                    <div className="min-h-screen bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center p-4">
+                        <div className="bg-white rounded-3xl shadow-2xl p-8 max-w-md w-full">
+                            <div className="text-center mb-6">
+                                <div className="text-6xl mb-4">📚</div>
+                                <h1 className="text-3xl font-bold text-gray-800 mb-2">AI - A NEW FRIEND FOR STUDENTS</h1>
+                                <p className="text-gray-600">Grade 4 - WITH TRACKING SYSTEM</p>
+                            </div>
+                            
+                            <form onSubmit={handleLogin} className="space-y-4">
+                                <div>
+                                    <label className="block text-gray-700 font-semibold mb-2">Họ và tên học sinh</label>
+                                    <input
+                                        type="text"
+                                        name="name"
+                                        required
+                                        className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none"
+                                        placeholder="Nguyễn Văn A"
+                                    />
+                                </div>
+                                
+                                <div>
+                                    <label className="block text-gray-700 font-semibold mb-2">Lớp</label>
+                                    <select
+                                        name="class"
+                                        required
+                                        className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none"
+                                    >
+                                        <option value="">Chọn lớp</option>
+                                        <option value="4/1">4/1</option>
+                                        <option value="4/2">4/2</option>
+                                        <option value="4/3">4/3</option>
+                                        <option value="4/4">4/4</option>
+                                    </select>
+                                </div>
+                                
+                                <button
+                                    type="submit"
+                                    className="w-full bg-gradient-to-r from-blue-500 to-purple-600 text-white font-bold py-4 rounded-lg shadow-lg hover:shadow-xl transition transform hover:scale-105"
+                                >
+                                    Bắt đầu học 🚀
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                );
+            }
+
+            if (showDashboard) {
+                return (
+                    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 p-4">
+                        <div className="max-w-6xl mx-auto">
+                            <div className="bg-white rounded-2xl shadow-lg p-6 mb-6">
+                                <div className="flex justify-between items-center mb-6">
+                                    <h1 className="text-3xl font-bold text-blue-600">📊 Bảng Theo Dõi Học Tập</h1>
+                                    <button
+                                        onClick={() => setShowDashboard(false)}
+                                        className="bg-blue-500 text-white px-6 py-2 rounded-lg font-semibold hover:bg-blue-600"
+                                    >
+                                        Quay lại học
+                                    </button>
+                                </div>
+                                
+                                <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                                    <div className="bg-gradient-to-r from-blue-400 to-blue-600 rounded-xl p-6 text-white">
+                                        <div className="text-sm mb-2">Học sinh</div>
+                                        <div className="text-2xl font-bold">{studentInfo.name}</div>
+                                        <div className="text-sm mt-1">Lớp: {studentInfo.class}</div>
+                                    </div>
+                                    
+                                    <div className="bg-gradient-to-r from-green-400 to-green-600 rounded-xl p-6 text-white">
+                                        <div className="text-sm mb-2">Thời gian học</div>
+                                        <div className="text-2xl font-bold">{formatTime(studyTime)}</div>
+                                        <div className="text-sm mt-1">Hôm nay</div>
+                                    </div>
+                                    
+                                    <div className="bg-gradient-to-r from-purple-400 to-purple-600 rounded-xl p-6 text-white">
+                                        <div className="text-sm mb-2">Số từ đã học</div>
+                                        <div className="text-2xl font-bold">{allScores.length}</div>
+                                        <div className="text-sm mt-1">Từ vựng & câu</div>
+                                    </div>
+                                    
+                                    <div className="bg-gradient-to-r from-orange-400 to-orange-600 rounded-xl p-6 text-white">
+                                        <div className="text-sm mb-2">Điểm trung bình</div>
+                                        <div className="text-2xl font-bold">{getAverageScore()}/10</div>
+                                        <div className="text-sm mt-1">Thang điểm 5-10</div>
+                                    </div>
+                                </div>
+                                
+                                <div className="bg-gray-50 rounded-xl p-6">
+                                    <h2 className="text-xl font-bold text-gray-800 mb-4">Lịch sử điểm số chi tiết</h2>
+                                    <div className="overflow-x-auto">
+                                        <table className="w-full">
+                                            <thead>
+                                                <tr className="bg-blue-100">
+                                                    <th className="px-4 py-3 text-left font-semibold">STT</th>
+                                                    <th className="px-4 py-3 text-left font-semibold">Ngày</th>
+                                                    <th className="px-4 py-3 text-left font-semibold">Giờ</th>
+                                                    <th className="px-4 py-3 text-left font-semibold">Unit</th>
+                                                    <th className="px-4 py-3 text-left font-semibold">Từ/Câu</th>
+                                                    <th className="px-4 py-3 text-left font-semibold">Điểm</th>
+                                                    <th className="px-4 py-3 text-left font-semibold">Đánh giá</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {allScores.map((item, index) => (
+                                                    <tr key={index} className="border-b hover:bg-gray-50">
+                                                        <td className="px-4 py-3">{index + 1}</td>
+                                                        <td className="px-4 py-3">{item.date}</td>
+                                                        <td className="px-4 py-3">{item.timestamp}</td>
+                                                        <td className="px-4 py-3">{item.unit}</td>
+                                                        <td className="px-4 py-3 font-semibold">{item.word}</td>
+                                                        <td className="px-4 py-3">
+                                                            <span className={`font-bold text-lg ${getScoreColor(item.score)}`}>
+                                                                {item.score}/10
+                                                            </span>
+                                                        </td>
+                                                        <td className="px-4 py-3">{getScoreStars(item.score)}</td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                        {allScores.length === 0 && (
+                                            <div className="text-center py-8 text-gray-500">
+                                                Chưa có dữ liệu học tập. Hãy bắt đầu luyện tập!
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+
+            return (
+                <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 p-4">
+                    <div className="max-w-4xl mx-auto">
+                        <div className="bg-white rounded-2xl shadow-lg p-6 mb-6">
+                            <div className="flex justify-between items-center mb-4">
+                                <div>
+                                    <h1 className="text-3xl font-bold text-blue-600">🤖 AI - A NEW FRIEND FOR STUDENTS</h1>
+                                    <p className="text-sm text-gray-600">Học sinh: <span className="font-bold">{studentInfo.name}</span> - Lớp: <span className="font-bold">{studentInfo.class}</span></p>
+                                </div>
+                                <div className="flex gap-2">
+                                    <button
+                                        onClick={() => setShowDashboard(true)}
+                                        className="bg-green-500 text-white px-4 py-2 rounded-lg font-semibold hover:bg-green-600 flex items-center gap-2"
+                                    >
+                                        <ChartIcon />
+                                        Xem điểm
+                                    </button>
+                                    <button
+                                        onClick={handleLogout}
+                                        className="bg-red-500 text-white px-4 py-2 rounded-lg font-semibold hover:bg-red-600"
+                                    >
+                                        Đăng xuất
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div className="bg-gradient-to-r from-purple-100 to-pink-100 rounded-lg p-3 mb-4">
+                                <div className="flex justify-between items-center">
+                                    <div className="text-sm">
+                                        <span className="font-semibold">⏱️ Thời gian học:</span> {formatTime(studyTime)}
+                                    </div>
+                                    <div className="text-sm">
+                                        <span className="font-semibold">📝 Số từ đã học:</span> {allScores.length}
+                                    </div>
+                                    <div className="text-sm">
+                                        <span className="font-semibold">⭐ Điểm TB:</span> {getAverageScore()}/10
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div className="flex justify-center gap-4 mb-4">
+                                <button
+                                    onClick={() => setVoice('US')}
+                                    className={`px-4 py-2 rounded-lg font-semibold transition ${
+                                        voice === 'US' ? 'bg-blue-500 text-white' : 'bg-gray-200 text-gray-700'
+                                    }`}
+                                >
+                                    🇺🇸 American
+                                </button>
+                                <button
+                                    onClick={() => setVoice('UK')}
+                                    className={`px-4 py-2 rounded-lg font-semibold transition ${
+                                        voice === 'UK' ? 'bg-blue-500 text-white' : 'bg-gray-200 text-gray-700'
+                                    }`}
+                                >
+                                    🇬🇧 British
+                                </button>
+                            </div>
+
+                            <div className="grid grid-cols-5 gap-2">
+                                {units.map((unit, index) => (
+                                    <button
+                                        key={unit.id}
+                                        onClick={() => {
+                                            setCurrentUnit(index);
+                                            setCurrentVocabIndex(0);
+                                            setCurrentTab('vocabulary');
+                                            setScores({});
+                                        }}
+                                        className={`p-3 rounded-lg font-semibold transition transform hover:scale-105 ${
+                                            currentUnit === index
+                                                ? 'bg-gradient-to-r from-blue-500 to-purple-500 text-white shadow-md'
+                                                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                                        }`}
+                                    >
+                                        Unit {unit.id}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+
+                        <div className="bg-white rounded-2xl shadow-lg p-6">
+                            <h2 className="text-2xl font-bold text-purple-600 mb-4 text-center">
+                                {units[currentUnit].title}
+                            </h2>
+
+                            <div className="flex gap-4 mb-6">
+                                <button
+                                    onClick={() => {
+                                        setCurrentTab('vocabulary');
+                                        setScores({});
+                                    }}
+                                    className={`flex-1 flex items-center justify-center gap-2 p-3 rounded-lg font-semibold transition ${
+                                        currentTab === 'vocabulary'
+                                            ? 'bg-green-500 text-white'
+                                            : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                                    }`}
+                                >
+                                    <BookIcon />
+                                    Vocabulary
+                                </button>
+                                <button
+                                    onClick={() => {
+                                        setCurrentTab('practice');
+                                        setScores({});
+                                    }}
+                                    className={`flex-1 flex items-center justify-center gap-2 p-3 rounded-lg font-semibold transition ${
+                                        currentTab === 'practice'
+                                            ? 'bg-orange-500 text-white'
+                                            : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                                    }`}
+                                >
+                                    <MessageIcon />
+                                    Sentence Practice
+                                </button>
+                            </div>
+
+                            {currentTab === 'vocabulary' && (
+                                <div className="space-y-6">
+                                    <div className="bg-gradient-to-br from-yellow-50 to-pink-50 rounded-xl p-8 text-center">
+                                        {currentVocab.image ? (
+                                            <div className="mb-4">
+                                                <img 
+                                                    src={currentVocab.image} 
+                                                    alt={currentVocab.word}
+                                                    className="w-48 h-32 object-cover rounded-lg shadow-lg mx-auto mb-2"
+                                                    onError={(e) => {
+                                                        e.target.style.display = 'none';
+                                                        e.target.nextElementSibling.style.display = 'block';
+                                                    }}
+                                                />
+                                                <div className="text-8xl" style={{display: 'none'}}>{currentVocab.emoji}</div>
+                                            </div>
+                                        ) : (
+                                            <div className="text-8xl mb-4">{currentVocab.emoji}</div>
+                                        )}
+                                        <h3 className="text-4xl font-bold text-gray-800 mb-2">{currentVocab.word}</h3>
+                                        <p className="text-xl text-gray-600 mb-2">{currentVocab.phonetic}</p>
+                                        <p className="text-lg text-purple-600 font-semibold mb-6">{currentVocab.meaning}</p>
+                                        
+                                        <div className="flex gap-3 justify-center mb-4">
+                                            <button
+                                                onClick={() => speak(currentVocab.word)}
+                                                className="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-full font-bold text-lg shadow-lg transform hover:scale-105 transition flex items-center gap-2"
+                                            >
+                                                <VolumeIcon />
+                                                Listen
+                                            </button>
+                                            
+                                            {!isRecording || recordingType !== `vocab-${currentVocabIndex}` ? (
+                                                <button
+                                                    onClick={() => startRecording(`vocab-${currentVocabIndex}`, currentVocab.word)}
+                                                    className="bg-red-500 hover:bg-red-600 text-white px-6 py-3 rounded-full font-bold text-lg shadow-lg transform hover:scale-105 transition flex items-center gap-2"
+                                                >
+                                                    <MicIcon />
+                                                    Record & Score
+                                                </button>
+                                            ) : (
+                                                <button
+                                                    onClick={stopRecording}
+                                                    className="bg-red-700 text-white px-6 py-3 rounded-full font-bold text-lg shadow-lg animate-pulse flex items-center gap-2"
+                                                >
+                                                    <SquareIcon />
+                                                    Recording...
+                                                </button>
+                                            )}
+                                        </div>
+
+                                        {scores[`vocab-${currentVocabIndex}`] && (
+                                            <div className={`mt-6 p-6 rounded-xl border-4 ${getScoreBgColor(scores[`vocab-${currentVocabIndex}`].score)}`}>
+                                                <div className="mb-3">
+                                                    <div className="text-6xl mb-2">{getScoreStars(scores[`vocab-${currentVocabIndex}`].score)}</div>
+                                                </div>
+                                                <div className="bg-white rounded-lg p-4 mb-3 inline-block">
+                                                    <div className="text-sm font-semibold text-gray-600 mb-1">YOUR SCORE</div>
+                                                    <div className={`text-7xl font-black ${getScoreColor(scores[`vocab-${currentVocabIndex}`].score)}`}>
+                                                        {scores[`vocab-${currentVocabIndex}`].score}
+                                                        <span className="text-4xl">/10</span>
+                                                    </div>
+                                                </div>
+                                                <p className="text-2xl font-bold mb-4">{getScoreMessage(scores[`vocab-${currentVocabIndex}`].score)}</p>
+                                                <div className="bg-white rounded-lg p-4 text-left mb-4">
+                                                    <p className="text-sm mb-2"><strong className="text-blue-600">You said:</strong> <span className="text-gray-800">{scores[`vocab-${currentVocabIndex}`].recognized}</span></p>
+                                                    <p className="text-sm"><strong className="text-green-600">Expected:</strong> <span className="text-gray-800">{scores[`vocab-${currentVocabIndex}`].expected}</span></p>
+                                                </div>
+                                                <button
+                                                    onClick={() => resetScore(`vocab-${currentVocabIndex}`)}
+                                                    className="bg-purple-500 hover:bg-purple-600 text-white px-6 py-3 rounded-full font-bold shadow-lg transform hover:scale-105 transition flex items-center gap-2 mx-auto"
+                                                >
+                                                    <RefreshIcon />
+                                                    Try Again
+                                                </button>
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    <div className="flex justify-between items-center">
+                                        <button
+                                            onClick={handlePrev}
+                                            disabled={currentVocabIndex === 0}
+                                            className={`flex items-center gap-2 px-6 py-3 rounded-lg font-semibold transition ${
+                                                currentVocabIndex === 0
+                                                    ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                                                    : 'bg-purple-500 text-white hover:bg-purple-600'
+                                            }`}
+                                        >
+                                            <ChevronLeftIcon />
+                                            Previous
+                                        </button>
+                                        
+                                        <span className="text-gray-600 font-semibold">
+                                            {currentVocabIndex + 1} / {units[currentUnit].vocabulary.length}
+                                        </span>
+                                        
+                                        <button
+                                            onClick={handleNext}
+                                            disabled={currentVocabIndex === units[currentUnit].vocabulary.length - 1}
+                                            className={`flex items-center gap-2 px-6 py-3 rounded-lg font-semibold transition ${
+                                                currentVocabIndex === units[currentUnit].vocabulary.length - 1
+                                                    ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                                                    : 'bg-purple-500 text-white hover:bg-purple-600'
+                                            }`}
+                                        >
+                                            Next
+                                            <ChevronRightIcon />
+                                        </button>
+                                    </div>
+                                </div>
+                            )}
+
+                            {currentTab === 'practice' && (
+                                <div className="space-y-6">
+                                    {units[currentUnit].patterns.map((pattern, index) => (
+                                        <div key={index} className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl p-6">
+                                            <div className="flex items-center gap-2 mb-4">
+                                                <h4 className="text-xl font-bold text-gray-800">{pattern.question}</h4>
+                                                <button
+                                                    onClick={() => speak(pattern.question)}
+                                                    className="bg-blue-500 hover:bg-blue-600 text-white p-2 rounded-full transition"
+                                                >
+                                                    <VolumeIcon />
+                                                </button>
+                                            </div>
+                                            
+                                            <div className="grid grid-cols-2 gap-3 mb-4">
+                                                {pattern.answers.map((answer, ansIndex) => (
+                                                    <button
+                                                        key={ansIndex}
+                                                        onClick={() => handleAnswerSelect(index, answer)}
+                                                        className={`p-3 rounded-lg font-semibold transition transform hover:scale-105 ${
+                                                            selectedAnswers[`${currentUnit}-${index}`] === answer
+                                                                ? 'bg-green-500 text-white shadow-md'
+                                                                : 'bg-white text-gray-700 hover:bg-gray-50 border-2 border-gray-200'
+                                                        }`}
+                                                    >
+                                                        {answer}
+                                                    </button>
+                                                ))}
+                                            </div>
+                                            
+                                            {selectedAnswers[`${currentUnit}-${index}`] && (
+                                                <div className="space-y-3">
+                                                    <div className="bg-white rounded-lg p-4 border-2 border-green-500">
+                                                        <div className="flex items-center justify-between mb-3">
+                                                            <p className="text-lg font-semibold text-gray-800">
+                                                                Answer: <span className="text-green-600">{pattern.template}</span>
+                                                            </p>
+                                                            <button
+                                                                onClick={() => speak(pattern.template)}
+                                                                className="bg-green-500 hover:bg-green-600 text-white p-2 rounded-full transition"
+                                                            >
+                                                                <VolumeIcon />
+                                                            </button>
+                                                        </div>
+                                                        
+                                                        <div className="flex gap-2 justify-center">
+                                                            {!isRecording || recordingType !== `pattern-${index}` ? (
+                                                                <button
+                                                                    onClick={() => startRecording(`pattern-${index}`, pattern.template)}
+                                                                    className="bg-red-500 hover:bg-red-600 text-white px-5 py-3 rounded-lg font-bold shadow-md transform hover:scale-105 transition flex items-center gap-2"
+                                                                >
+                                                                    <MicIcon />
+                                                                    Record & Get Score
+                                                                </button>
+                                                            ) : (
+                                                                <button
+                                                                    onClick={stopRecording}
+                                                                    className="bg-red-700 text-white px-5 py-3 rounded-lg font-bold shadow-md animate-pulse flex items-center gap-2"
+                                                                >
+                                                                    <SquareIcon />
+                                                                    Recording...
+                                                                </button>
+                                                            )}
+                                                        </div>
+                                                    </div>
+
+                                                    {scores[`pattern-${index}`] && (
+                                                        <div className={`p-6 rounded-xl border-4 ${getScoreBgColor(scores[`pattern-${index}`].score)}`}>
+                                                            <div className="mb-3">
+                                                                <div className="text-5xl mb-2">{getScoreStars(scores[`pattern-${index}`].score)}</div>
+                                                            </div>
+                                                            <div className="bg-white rounded-lg p-4 mb-3 inline-block">
+                                                                <div className="text-sm font-semibold text-gray-600 mb-1">YOUR SCORE</div>
+                                                                <div className={`text-6xl font-black ${getScoreColor(scores[`pattern-${index}`].score)}`}>
+                                                                    {scores[`pattern-${index}`].score}
+                                                                    <span className="text-3xl">/10</span>
+                                                                </div>
+                                                            </div>
+                                                            <p className="text-xl font-bold mb-3">{getScoreMessage(scores[`pattern-${index}`].score)}</p>
+                                                            <div className="bg-white rounded-lg p-4 text-left mb-4">
+                                                                <p className="text-sm mb-2"><strong className="text-blue-600">You said:</strong> <span className="text-gray-800">{scores[`pattern-${index}`].recognized}</span></p>
+                                                                <p className="text-sm"><strong className="text-green-600">Expected:</strong> <span className="text-gray-800">{scores[`pattern-${index}`].expected}</span></p>
+                                                            </div>
+                                                            <button
+                                                                onClick={() => resetScore(`pattern-${index}`)}
+                                                                className="bg-purple-500 hover:bg-purple-600 text-white px-5 py-2 rounded-full font-bold shadow-lg transform hover:scale-105 transition flex items-center gap-2 mx-auto"
+                                                            >
+                                                                <RefreshIcon />
+                                                                Try Again
+                                                            </button>
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            )}
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        ReactDOM.render(<EnglishLearningApp />, document.getElementById('root'));
+    </script>
+</body>
+</html>
